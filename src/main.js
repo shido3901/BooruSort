@@ -1,7 +1,7 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import started from 'electron-squirrel-startup'
-import { ipcMain } from 'electron'
-import { app, BrowserWindow, Menu } from 'electron'
+import { app, BrowserWindow, Menu, ipcMain } from 'electron'
 import { initDb, db, getProfiles, addProfile, deleteProfile, 
           setCurrentProfileId, addTag } from './database.js'
 
@@ -20,14 +20,12 @@ const createWindow = () => {
       preload: preloadPath, 
       contextIsolation: true,
       nodeIntegration: false,
-     
 
     },
   });
 
   mainWindow.setMenu(null)
   
-
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
   } else {
@@ -38,6 +36,35 @@ const createWindow = () => {
   //mainWindow.webContents.openDevTools();
 };
 
+function loadJson() {
+
+  console.log('Testing')
+ 
+  const userDataPath = app.getPath('userData');
+  const configPath = path.join(userDataPath, 'booru.json');
+
+  if (!fs.existsSync(configPath)) {
+   
+    const defaultData = {
+      version: "1.0.0",
+      settings: {
+        theme: "dark",
+        autoImport: false
+      },
+      recentProfiles: []
+    };
+
+    try {
+   
+      fs.writeFileSync(configPath, JSON.stringify(defaultData, null, 2), 'utf-8');
+      console.log('booru.json successfully created at:', configPath);
+    } catch (error) {
+      console.error('Failed to create booru.json:', error);
+    }
+  } else {
+    console.log('booru.json already exists at:', configPath);
+  }
+}
 
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
@@ -45,6 +72,7 @@ const createWindow = () => {
 app.whenReady().then(() => {
 
   initDb()
+  loadJson()
   createWindow()
 
   // On OS X it's common to re-create a window in the app when the
