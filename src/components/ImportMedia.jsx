@@ -1,6 +1,7 @@
 import './ImportMedia.css'
 import React, { useState, useEffect, useRef } from 'react'
 
+
 export const ImportMediaButton = ({ setPage }) => {
     return (
         <div className="media-container">
@@ -9,7 +10,7 @@ export const ImportMediaButton = ({ setPage }) => {
     )
 }
 
-export const ImportMediaPage = () => {
+export const ImportMediaPage = ({ currentProfile }) => {
 
   const fileInputRef = useRef(null)
 
@@ -57,7 +58,8 @@ export const ImportMediaPage = () => {
       .filter(tag => tag !== '')
 
     console.log("importing tags:", finalTagList)
-    
+
+    window.electron.db('add-tag', finalTagList)
   }
 
   return (

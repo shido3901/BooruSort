@@ -2,7 +2,8 @@ import path from 'node:path'
 import started from 'electron-squirrel-startup'
 import { ipcMain } from 'electron'
 import { app, BrowserWindow, Menu } from 'electron'
-import { initDb, db, getProfiles, addProfile, deleteProfile } from './database.js'
+import { initDb, db, getProfiles, addProfile, deleteProfile, 
+          setCurrentProfileId, addTag } from './database.js'
 
 if (started) {
   app.quit();
@@ -78,11 +79,17 @@ ipcMain.handle('db-query', async (event, { type, info }) => {
     }
 })
 
+
 const dbQuery = {
   'get-profiles': () => getProfiles(),
   'add-profile': (name) => addProfile(name),
   'delete-profile': (name) => deleteProfile(name),
+
+  'add-tag': (tagList) => addTag(tagList),
+  'delete-tag': (tagList) => deleteTag(tagList) 
 }
+
+let currentProfile = null
 
 ipcMain.on('open-profile-page', () => {
 
@@ -108,9 +115,18 @@ ipcMain.on('open-profile-page', () => {
     })
   }
 
-  ipcMain.once('close-profile-page', () => {
+  ipcMain.once('close-profile-page', (event, profileName) => {
     if (!profileWindow.isDestroyed()) {
+
+      currentProfile = profileName
+      setCurrentProfileId(profileName)
+
+      console.log("main.js current profile:", currentProfile)
       profileWindow.close()
     }
   });
+})
+
+ipcMain.handle('get-current-profile', () => {
+  return currentProfile
 })

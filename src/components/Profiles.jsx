@@ -48,8 +48,8 @@ export const ProfilePage = () => {
   }
 
   const openButton = () => {
-    console.log("Loading:", currentProfile.name)
-    window.electron.closeProfilePage()
+    console.log("loading:", currentProfile.name)
+    window.electron.closeProfilePage(currentProfile.name)
   }
 
   const addButton = () => {

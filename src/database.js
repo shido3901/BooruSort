@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import { app } from 'electron'
 
 let db;
+let currentProfileId = null
 
 function initDb() {
 
@@ -11,8 +12,8 @@ function initDb() {
     const dbPath = path.join(userDataPath, 'media.db')
     const userFolderPath = path.join(userDataPath, 'User')
    
-    let newProfile = false; 
-
+    let newProfile = false
+    
     if (!fs.existsSync(userFolderPath)) {
         fs.mkdirSync(userFolderPath, { recursive: true })
         
@@ -75,9 +76,9 @@ function initDb() {
 
     if (newProfile) {
         console.log("Creating profile")
-        const stmt = db.prepare('INSERT OR IGNORE INTO profile (name) VALUES (?)')
+        const dbStatement = db.prepare('INSERT OR IGNORE INTO profile (name) VALUES (?)')
 
-        stmt.run("User")
+        dbStatement.run("User")
         
         console.log("Boolean check passed: Added default 'User' to profile table.")
     }
@@ -89,19 +90,15 @@ export { initDb, db }
 
 export function getProfiles() {
 
-  try {
-    return db.prepare('SELECT * FROM profile').all()
-  } catch (err) {
-    console.error("Failed to fetch profiles:", err)
-    return [];
-  }
+  return db.prepare('SELECT * FROM profile').all()
+  
 }
 
 export function addProfile(name) {
 
   try {
-    const stmt = db.prepare('INSERT INTO profile (name) VALUES (?)')
-    const info = stmt.run(name)
+    const dbStatement = db.prepare('INSERT INTO profile (name) VALUES (?)')
+    const info = dbStatement.run(name)
     
     return { success: true, id: info.lastInsertRowid }
   } catch (err) {
@@ -114,8 +111,8 @@ export function deleteProfile(name) {
 
   try {
 
-    const stmt = db.prepare('DELETE FROM profile WHERE name = ?')
-    const info = stmt.run(name)
+    const dbStatement = db.prepare('DELETE FROM profile WHERE name = ?')
+    const info = dbStatement.run(name)
     
     if (info.changes > 0) {
       return { success: true }
@@ -126,4 +123,29 @@ export function deleteProfile(name) {
     console.error("Database Error:", err)
     return { success: false, error: err.message }
   }
+}
+
+export function setCurrentProfileId(currentProfile) {
+
+    const row = db.prepare('SELECT id FROM profile WHERE name = ?').get(currentProfile)
+    currentProfileId = row.id
+}
+
+export function addTag(tagList) {
+   
+    console.log('database.js tag list:', tagList)
+
+    const profileId = currentProfileId
+
+    const dbStatement = db.prepare(`INSERT OR IGNORE INTO tags (name, profile_id, count) VALUES (?, ?, 0)`);
+
+    const insertDb = db.transaction((tags, pid) => {
+      for (const tag of tags) {
+        dbStatement.run(tag, pid)
+      }
+    });
+
+    insertDb(tagList, profileId)
+    
+    
 }
