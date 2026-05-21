@@ -40,6 +40,8 @@ export const ProfilePage = () => {
     if (result.success) {
 
       const data = await window.electron.db('get-profiles')
+      
+      await window.electron.db('create-folder', newProfileName)
 
       setProfiles(data)
       setNewProfileName("")
@@ -55,17 +57,17 @@ export const ProfilePage = () => {
   }
 
   const addButton = () => {
-    setIsModalOpen(true);
+    setIsModalOpen(true)
   }
 
   const nameButton = () => {
-    return null;
+    return null
   }
 
   const deleteButton = async () => {
 
     if (!currentProfile) {
-      return;
+      return
     }
 
     const confirmed = confirm(`Delete "${currentProfile.name}"?`)

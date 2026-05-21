@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import started from 'electron-squirrel-startup'
-import { initApp, setTitleName, setRecentProfile} from './config.js'
+import { initApp, setTitleName, setRecentProfile, createFolder } from './config.js'
 import { app, BrowserWindow, Menu, ipcMain } from 'electron'
 import { initDb, db, getProfileList, addProfile, deleteProfile, addTag, deleteTag} from './database.js'
 import { processMedia } from './media-import.js'
@@ -94,6 +94,7 @@ const dbQuery = {
   'get-profiles': () => getProfileList(),
   'add-profile': (name) => addProfile(name),
   'delete-profile': (name) => deleteProfile(name),
+  'create-folder': (profileName) => createFolder(profileName),
 
   'add-tag': (tagList) => {addTag(tagList); updateTitle()},
   'delete-tag': (tagList) => deleteTag(tagList), 

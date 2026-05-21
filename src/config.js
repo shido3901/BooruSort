@@ -74,6 +74,8 @@ export function setRecentProfile(profileName) {
 
   try {
 
+    
+
     booruJson.recentProfile = [profileName]
 
     fs.writeFileSync(configPath, JSON.stringify(booruJson, null, 2), 'utf-8')
@@ -98,3 +100,25 @@ export function setTitleName() {
 
 }
 
+export function createFolder(profileName) {
+
+  console.log("config.js: folder created", profileName)
+
+  try {
+
+    const profileFolder = path.join(userDataPath, profileName)
+
+    const thumbnailsFolder = path.join(profileFolder, 'thumbnails')
+    
+    if (!fs.existsSync(thumbnailsFolder)) {
+      fs.mkdirSync(thumbnailsFolder, { recursive: true })
+    }
+
+    return profileFolder
+
+  } catch (e) {
+
+    console.error('config.js: Could not make foldeer', e)
+    
+  }
+}
