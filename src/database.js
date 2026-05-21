@@ -187,6 +187,10 @@ function deleteTag() {
   return null;
 }
 
+function addFileTag(fileTagList) {
+  console.log('fileTagList:', fileTagList)
+}
+
 export { 
   initDb, 
   db, 
@@ -201,4 +205,7 @@ export {
   addTag,
   deleteTag,
   getTagCount,
+
+  addFileTag,
+  
 }

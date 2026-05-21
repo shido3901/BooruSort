@@ -1,6 +1,7 @@
 import './ImportMedia.css'
 import React, { useState, useEffect, useRef } from 'react'
 
+let filePaths = []
 
 export const ImportMediaButton = ({ setPage }) => {
     return (
@@ -30,18 +31,21 @@ export const ImportMediaPage = ({ currentProfile }) => {
   }
 
   const checkMedia = (files) => {
-    files.forEach(file => {
-      if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
-    
-        window.electron.consoleLog(`reading: ${file.name}`);
-        
-        const absolutePath = window.electron.getFilePath(file)
-        console.log("File path at:", absolutePath)
 
-      } else {
-        alert("File not supported")
-      }
-    })
+  files.forEach(file => {
+    if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
+  
+      window.electron.consoleLog(`reading: ${file.name}`)
+      
+      const absolutePath = window.electron.getFilePath(file)
+    
+      filePaths.push(absolutePath)
+
+    } else {
+      alert("File not supported")
+    }
+  })
+
   }
 
   const handleBoxClick = () => {
@@ -60,7 +64,16 @@ export const ImportMediaPage = ({ currentProfile }) => {
 
     console.log("importing tags:", finalTagList)
 
-    window.electron.db('add-tag', finalTagList)
+    window.electron.consoleLog(`file paths: ${filePaths}`)
+
+    if (finalTagList.length != 0) {
+
+      const file_tag = [finalTagList, filePaths]
+
+      window.electron.db('add-file-tags', file_tag)
+
+    }
+    
   }
 
   return (

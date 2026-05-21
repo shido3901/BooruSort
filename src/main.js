@@ -3,7 +3,7 @@ import path from 'node:path'
 import started from 'electron-squirrel-startup'
 import { initApp, setTitleName, setRecentProfile} from './config.js'
 import { app, BrowserWindow, Menu, ipcMain } from 'electron'
-import { initDb, db, getProfileList, addProfile, deleteProfile, addTag, deleteTag} from './database.js'
+import { initDb, db, getProfileList, addProfile, deleteProfile, addTag, deleteTag, addFileTag} from './database.js'
 
 if (started) {
   app.quit();
@@ -95,7 +95,9 @@ const dbQuery = {
   'delete-profile': (name) => deleteProfile(name),
 
   'add-tag': (tagList) => {addTag(tagList); updateTitle()},
-  'delete-tag': (tagList) => deleteTag(tagList) 
+  'delete-tag': (tagList) => deleteTag(tagList), 
+
+  'add-file-tags': (fileTagList) => {addFileTag(fileTagList)},
 }
 
 ipcMain.on('open-profile-page', () => {
