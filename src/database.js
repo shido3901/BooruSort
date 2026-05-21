@@ -2,6 +2,7 @@ import Database from 'better-sqlite3'
 import path from 'node:path'
 import fs from 'node:fs'
 import { app } from 'electron'
+import { processMedia } from './media-import'
 
 let db
 let currentProfileId = null
@@ -188,7 +189,13 @@ function deleteTag() {
 }
 
 function addFileTag(fileTagList) {
+
   console.log('fileTagList:', fileTagList)
+
+  const pathList = fileTagList[1]
+  
+ 
+
 }
 
 export { 
