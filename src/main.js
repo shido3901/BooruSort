@@ -132,3 +132,7 @@ ipcMain.on('open-profile-page', () => {
     }
   });
 })
+
+ipcMain.on('console-log', (event, msg) => {
+  console.log(msg)
+})

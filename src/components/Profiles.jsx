@@ -38,7 +38,7 @@ export const ProfilePage = () => {
     const result = await window.electron.db('add-profile', newProfileName)
     
     if (result.success) {
-      
+
       const data = await window.electron.db('get-profiles')
 
       setProfiles(data)
@@ -51,7 +51,6 @@ export const ProfilePage = () => {
   }
 
   const openButton = () => {
-    console.log("loading:", currentProfile.name)
     window.electron.closeProfilePage(currentProfile.name)
   }
 

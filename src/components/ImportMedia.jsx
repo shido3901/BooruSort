@@ -32,8 +32,9 @@ export const ImportMediaPage = ({ currentProfile }) => {
   const checkMedia = (files) => {
     files.forEach(file => {
       if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
-
-        console.log("File Name:", file.name)
+    
+        window.electron.consoleLog(`reading: ${file.name}`);
+        
         const absolutePath = window.electron.getFilePath(file)
         console.log("File path at:", absolutePath)
 
