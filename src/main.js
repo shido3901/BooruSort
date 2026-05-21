@@ -1,18 +1,26 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import started from 'electron-squirrel-startup'
+import { initApp, setTitleName, setRecentProfile} from './config.js'
 import { app, BrowserWindow, Menu, ipcMain } from 'electron'
-import { initDb, db, getProfiles, addProfile, deleteProfile, 
-          setCurrentProfileId, addTag } from './database.js'
+import { initDb, db, getProfileList, addProfile, deleteProfile, addTag, deleteTag} from './database.js'
 
 if (started) {
   app.quit();
 }
 
+let mainWindow = null
+
+function updateTitle() {
+  name = setTitleName()
+  mainWindow.setTitle(name)
+}
+
 const createWindow = () => {
 
   const preloadPath = path.join(app.getAppPath(), '.vite/build/preload.js');
-  const mainWindow = new BrowserWindow({
+  
+  mainWindow = new BrowserWindow({
     width: 1280,
     height: 720,
     backgroundColor: '#08306b',
@@ -36,44 +44,17 @@ const createWindow = () => {
   //mainWindow.webContents.openDevTools();
 };
 
-function loadJson() {
-
-  console.log('Testing')
- 
-  const userDataPath = app.getPath('userData');
-  const configPath = path.join(userDataPath, 'booru.json');
-
-  if (!fs.existsSync(configPath)) {
-   
-    const defaultData = {
-      version: "1.0.0",
-      settings: {
-        theme: "dark",
-        autoImport: false
-      },
-      recentProfiles: []
-    };
-
-    try {
-   
-      fs.writeFileSync(configPath, JSON.stringify(defaultData, null, 2), 'utf-8');
-      console.log('booru.json successfully created at:', configPath);
-    } catch (error) {
-      console.error('Failed to create booru.json:', error);
-    }
-  } else {
-    console.log('booru.json already exists at:', configPath);
-  }
-}
-
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
 
-  initDb()
-  loadJson()
+  initDb() 
+  initApp()
+
   createWindow()
+
+  updateTitle()
 
   // On OS X it's common to re-create a window in the app when the
   // dock icon is clicked and there are no other windows open.
@@ -109,15 +90,13 @@ ipcMain.handle('db-query', async (event, { type, info }) => {
 
 
 const dbQuery = {
-  'get-profiles': () => getProfiles(),
+  'get-profiles': () => getProfileList(),
   'add-profile': (name) => addProfile(name),
   'delete-profile': (name) => deleteProfile(name),
 
-  'add-tag': (tagList) => addTag(tagList),
+  'add-tag': (tagList) => {addTag(tagList); updateTitle()},
   'delete-tag': (tagList) => deleteTag(tagList) 
 }
-
-let currentProfile = null
 
 ipcMain.on('open-profile-page', () => {
 
@@ -146,15 +125,10 @@ ipcMain.on('open-profile-page', () => {
   ipcMain.once('close-profile-page', (event, profileName) => {
     if (!profileWindow.isDestroyed()) {
 
-      currentProfile = profileName
-      setCurrentProfileId(profileName)
+      setRecentProfile(profileName)
+      updateTitle()
 
-      console.log("main.js current profile:", currentProfile)
       profileWindow.close()
     }
   });
-})
-
-ipcMain.handle('get-current-profile', () => {
-  return currentProfile
 })

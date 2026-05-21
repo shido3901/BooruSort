@@ -3,8 +3,9 @@ import path from 'node:path'
 import fs from 'node:fs'
 import { app } from 'electron'
 
-let db;
+let db
 let currentProfileId = null
+let currentProfileName = null
 
 function initDb() {
 
@@ -86,28 +87,50 @@ function initDb() {
     return db
 }
 
-export { initDb, db }
 
-export function getProfiles() {
 
+function getProfileList() {
   return db.prepare('SELECT * FROM profile').all()
-  
 }
 
-export function addProfile(name) {
+function getCurrentProfile() {
+  return currentProfileName
+}
+
+function getCurrentProfileId () {
+  return currentProfileId
+}
+
+function setCurrentProfile (profileName) {
+  currentProfileName = profileName
+  setCurrentProfileId(profileName)
+}
+
+function setCurrentProfileId(currentProfile) {
+
+    const row = db.prepare('SELECT id FROM profile WHERE name = ?').get(currentProfile)
+    currentProfileId = row.id
+
+    console.log(`database.js set id "${currentProfileId}" on profile "${currentProfile}"`)
+
+}
+
+function addProfile(name) {
 
   try {
     const dbStatement = db.prepare('INSERT INTO profile (name) VALUES (?)')
     const info = dbStatement.run(name)
     
     return { success: true, id: info.lastInsertRowid }
-  } catch (err) {
-    console.error("Database Error:", err)
-    return { success: false, error: err.message }
+
+  } catch (e) {
+
+    console.error("Database Error:", e)
+    return { success: false, error: e.message }
   }
 }
 
-export function deleteProfile(name) {
+function deleteProfile(name) {
 
   try {
 
@@ -116,36 +139,66 @@ export function deleteProfile(name) {
     
     if (info.changes > 0) {
       return { success: true }
+
     } else {
       return { success: false, error: "Profile not found." }
     }
+
   } catch (err) {
+
     console.error("Database Error:", err)
     return { success: false, error: err.message }
   }
 }
 
-export function setCurrentProfileId(currentProfile) {
-
-    const row = db.prepare('SELECT id FROM profile WHERE name = ?').get(currentProfile)
-    currentProfileId = row.id
-}
-
-export function addTag(tagList) {
+function addTag(tagList) {
    
     console.log('database.js tag list:', tagList)
 
     const profileId = currentProfileId
 
-    const dbStatement = db.prepare(`INSERT OR IGNORE INTO tags (name, profile_id, count) VALUES (?, ?, 0)`);
+    const dbStatement = db.prepare(`INSERT OR IGNORE INTO tags (name, profile_id, count) VALUES (?, ?, 0)`)
 
     const insertDb = db.transaction((tags, pid) => {
       for (const tag of tags) {
         dbStatement.run(tag, pid)
       }
-    });
+    })
 
     insertDb(tagList, profileId)
+
+    console.log('database.js: added tags to', currentProfileName)
+
+}
+
+function getTagCount() {
+
+    const dbStatement = db.prepare(`
+      SELECT COUNT(*) as total 
+      FROM tags 
+      WHERE profile_id = ?
+    `);
     
-    
+    const row = dbStatement.get(currentProfileId)
+    return row.total
+}
+
+function deleteTag() {
+  return null;
+}
+
+export { 
+  initDb, 
+  db, 
+  getProfileList, 
+  getCurrentProfile, 
+  getCurrentProfileId, 
+  setCurrentProfile, 
+  setCurrentProfileId, 
+  addProfile, 
+  deleteProfile, 
+
+  addTag,
+  deleteTag,
+  getTagCount,
 }

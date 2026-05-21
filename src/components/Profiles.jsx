@@ -32,16 +32,19 @@ export const ProfilePage = () => {
   const addProfile = async () => {
 
     if (!newProfileName.trim()) {
-      return;
+      return
     }
 
     const result = await window.electron.db('add-profile', newProfileName)
     
     if (result.success) {
+      
       const data = await window.electron.db('get-profiles')
+
       setProfiles(data)
       setNewProfileName("")
       setIsModalOpen(false)
+
     } else {
       alert("Could not add:" + result.error)
     }
