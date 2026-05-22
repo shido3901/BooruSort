@@ -66,6 +66,10 @@ export const ImportMediaPage = ({ currentProfile }) => {
 
     window.electron.consoleLog(`file paths: ${filePaths}`)
 
+    const file_tag = [finalTagList, filePaths]
+
+    window.electron.db('add-file-tags', file_tag)
+
     if (finalTagList.length != 0) {
 
       const file_tag = [finalTagList, filePaths]

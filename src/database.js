@@ -88,8 +88,6 @@ function initDb() {
     return db
 }
 
-
-
 function getProfileList() {
   return db.prepare('SELECT * FROM profile').all()
 }

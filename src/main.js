@@ -89,7 +89,6 @@ ipcMain.handle('db-query', async (event, { type, info }) => {
     }
 })
 
-
 const dbQuery = {
   'get-profiles': () => getProfileList(),
   'add-profile': (name) => addProfile(name),
