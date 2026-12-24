@@ -3,7 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import crypto from 'crypto'
 import sharp from 'sharp'
-import { getCurrentProfileId, getCurrentProfile } from "./database.js"
+import { getCurrentProfileId, getCurrentProfile} from "./database.js"
 
 export async function processMedia(filePaths) {
    
@@ -14,9 +14,9 @@ export async function processMedia(filePaths) {
 
     profileName = profileName[0]
 
-    console.log('media-proccess.js filePaths:', pathList)
-    console.log('media-proccess.js currentProfile:', profileName)
-    console.log('media-proccess.js currentId:', profileId)
+    console.log('media-import.js filePaths:', pathList)
+    console.log('media-import.js currentProfile:', profileName)
+    console.log('media-import.js currentId:', profileId)
 
     const date = new Date().toISOString().split('T')[0]
     const videoExtensions = ['.mp4', '.mov', '.avi', '.mkv', '.webm']
@@ -54,6 +54,7 @@ export async function processMedia(filePaths) {
     }
 
   console.log('Final Prepared Media Data Matrix:', mediaList)
+
   return mediaList
 
 } //tag. path

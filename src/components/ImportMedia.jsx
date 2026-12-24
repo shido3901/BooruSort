@@ -33,6 +33,7 @@ export const ImportMediaPage = ({ currentProfile }) => {
   const checkMedia = (files) => {
 
   files.forEach(file => {
+
     if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
   
       window.electron.consoleLog(`reading: ${file.name}`)
@@ -64,20 +65,15 @@ export const ImportMediaPage = ({ currentProfile }) => {
 
     console.log("importing tags:", finalTagList)
 
-    window.electron.consoleLog(`file paths: ${filePaths}`)
-
-    window.electon.db('add-tag', finalTagList)
+    window.electron.db('add-tag', finalTagList)
 
     const file_tag = [finalTagList, filePaths]
-
-    //testing purposes
-    //window.electron.db('add-file-tags', file_tag)
 
     if (finalTagList.length != 0) {
 
       const file_tag = [finalTagList, filePaths]
 
-      window.electron.db('add-file-tags', file_tag)
+      window.electron.db('process-file-tag', file_tag)
 
     }
     

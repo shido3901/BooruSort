@@ -2,7 +2,6 @@ import Database from 'better-sqlite3'
 import path from 'node:path'
 import fs from 'node:fs'
 import { app } from 'electron'
-import { processMedia } from './media-import'
 
 let db
 let currentProfileId = null
@@ -188,12 +187,55 @@ function deleteTag() {
 
 function addFileTag(fileTagList) {
 
-  console.log('fileTagList:', fileTagList)
+  console.log('database.js fileTagList:', fileTagList)
 
   const pathList = fileTagList[1]
   
  
 
+}
+
+export function insertMedia(mediaList) {
+  
+  const statement = db.prepare(`
+    INSERT OR IGNORE INTO media
+      (profile_id, path, thumbnail_name, type, length, date)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `)
+
+  db.transaction((rows) => {
+    for (const row of rows) {
+      statement.run(...row)
+    }
+  })(mediaList)
+
+  console.log('database.js: processed media rows:', mediaList.length)
+}
+
+export function linkTagsToFiles(tagList, mediaList) {
+  // rename file_path if your media table calls it something else
+  const getFile = db.prepare(`SELECT id FROM media WHERE path = ? AND profile_id = ?`)
+  const getTag = db.prepare(`SELECT id FROM tags WHERE name = ? AND profile_id = ?`)
+  const link = db.prepare(`INSERT OR IGNORE INTO file_tags (file_id, tag_id) VALUES (?, ?)`)
+  const bumpCount = db.prepare(`UPDATE tags SET count = count + 1 WHERE id = ?`)
+
+  db.transaction(() => {
+    for (const [profileId, filePath] of mediaList) {
+      const file = getFile.get(filePath, profileId)
+      if (!file) {
+        console.log('not in media table:', filePath)
+        continue
+      }
+
+      for (const name of tagList) {
+        const tag = getTag.get(name, profileId)
+        if (!tag) continue
+
+        const result = link.run(file.id, tag.id)
+        if (result.changes) bumpCount.run(tag.id) // only count new links
+      }
+    }
+  })()
 }
 
 export { 

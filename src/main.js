@@ -3,8 +3,8 @@ import path from 'node:path'
 import started from 'electron-squirrel-startup'
 import { initApp, setTitleName, setRecentProfile, createFolder } from './config.js'
 import { app, BrowserWindow, Menu, ipcMain } from 'electron'
-import { initDb, db, getProfileList, addProfile, deleteProfile, addTag, deleteTag} from './database.js'
-import { processMedia } from './media-import.js'
+import { initDb, db, getProfileList, addProfile, deleteProfile, addTag, deleteTag, addFileTag, insertMedia, linkTagsToFiles} from './database.js'
+import { processMedia } from './process-media.js'
 
 if (started) {
   app.quit();
@@ -98,7 +98,14 @@ const dbQuery = {
   'add-tag': (tagList) => {addTag(tagList); updateTitle()},
   'delete-tag': (tagList) => deleteTag(tagList), 
 
-  'add-file-tags': (fileTagList) => {processMedia(fileTagList)},
+  'process-file-tag': async (fileTagList) => {
+    const [tagList] = fileTagList
+    const mediaList = await processMedia(fileTagList)
+    insertMedia(mediaList)
+    linkTagsToFiles(tagList, mediaList)
+  },
+
+
 }
 
 ipcMain.on('open-profile-page', () => {
