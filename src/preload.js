@@ -9,5 +9,8 @@ contextBridge.exposeInMainWorld('electron', {
   openProfilePage: () => ipcRenderer.send('open-profile-page'),
   closeProfilePage: (profileName) => ipcRenderer.send('close-profile-page', profileName),
   
-  getFilePath: (file) => { return webUtils.getPathForFile(file) }
+  getFilePath: (file) => { return webUtils.getPathForFile(file) },
+
+  startDrag: (fileId) => ipcRenderer.send('start-drag', fileId)
 })
+

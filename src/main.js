@@ -3,8 +3,13 @@ import { pathToFileURL } from 'url'
 import path from 'node:path'
 import started from 'electron-squirrel-startup'
 import { initApp, setTitleName, setRecentProfile, createFolder } from './config.js'
-import { app, BrowserWindow, Menu, ipcMain, protocol, net} from 'electron'
-import { initDb, db, getProfileList, getCurrentProfile, addProfile, deleteProfile, addTag, deleteTag, addFileTag, insertMedia, linkTagsToFiles, getTagList, getFilesByTag} from './database.js'
+import { app, BrowserWindow, Menu, ipcMain, protocol, net, nativeImage} from 'electron'
+import crypto from 'crypto'
+
+import { initDb, db, getProfileList, getCurrentProfile, addProfile, 
+  deleteProfile, addTag, deleteTag, addFileTag, insertMedia, linkTagsToFiles, 
+  getTagList, getFilesByTag, getFileDetails} from './database.js'
+
 import { processMedia } from './process-media.js'
 
 if (started) {
@@ -22,6 +27,19 @@ function updateTitle() {
   mainWindow.setTitle(name)
 }
 
+function openViewer(fileId) {
+
+  const baseUrl = BrowserWindow.getFocusedWindow().webContents.getURL().split('#')[0]
+
+  const viewer = new BrowserWindow({
+    width: 1100,
+    height: 750,
+    backgroundColor: '#08306b',
+    webPreferences: { preload: path.join(__dirname, 'preload.js') }
+  })
+
+  viewer.loadURL(`${baseUrl}#viewer/${fileId}`)
+}
 const createWindow = () => {
 
   const preloadPath = path.join(app.getAppPath(), '.vite/build/preload.js');
@@ -65,6 +83,13 @@ app.whenReady().then(() => {
     return net.fetch(pathToFileURL(filePath).toString())
   })
 
+  protocol.handle('media', (request) => {
+    const fileId = Number(new URL(request.url).pathname.slice(1))
+    const file = getFileDetails(fileId)
+    if (!file) return new Response('Not found', { status: 404 })
+    return net.fetch(pathToFileURL(file.path).toString())
+  })
+
   createWindow()
 
   updateTitle()
@@ -77,6 +102,11 @@ app.whenReady().then(() => {
     }
   });
 });
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'thumb', privileges: { standard: true, secure: true } },
+  { scheme: 'media', privileges: { standard: true, secure: true } }
+])
 
 // Quit when all windows are closed, except on macOS. There, it's common
 // for applications and their menu bar to stay active until the user quits
@@ -101,6 +131,17 @@ ipcMain.handle('db-query', async (event, { type, info }) => {
     }
 })
 
+ipcMain.on('start-drag', (event, fileId) => {
+  const file = getFileDetails(fileId)
+  if (!file) return
+
+  const hashName = crypto.createHash('md5').update(file.path).digest('hex')
+  const thumbPath = path.join(app.getPath('userData'), getCurrentProfile()[0], 'thumbnails', `${hashName}.jpg`)
+  const icon = nativeImage.createFromPath(thumbPath).resize({ width: 64 })
+
+  event.sender.startDrag({ file: file.path, icon })
+})
+
 const dbQuery = {
   'get-profiles': () => getProfileList(),
   'add-profile': (name) => addProfile(name),
@@ -119,6 +160,8 @@ const dbQuery = {
   },
 
   'get-files-by-tag': (tagId) => getFilesByTag(tagId),
+  'open-viewer': (fileId) => openViewer(fileId),
+ 'get-file-details': (fileId) => getFileDetails(fileId),
 
 
 }

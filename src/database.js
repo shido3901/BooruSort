@@ -256,6 +256,27 @@ export function getFilesByTag(tagId) {
     .all(tagId, getCurrentProfileId())
 }
 
+export function getFileDetails(fileId) {
+
+  const file = db
+    .prepare(`SELECT id, path AS path FROM media WHERE id = ? AND profile_id = ?`)
+    .get(fileId, getCurrentProfileId())
+
+  if (!file) return null
+
+  const tags = db
+    .prepare(`
+      SELECT tags.id, tags.name
+      FROM tags
+      JOIN file_tags ON file_tags.tag_id = tags.id
+      WHERE file_tags.file_id = ?
+      ORDER BY tags.name
+    `)
+    .all(fileId)
+
+  return { ...file, tags }
+}
+
 export { 
   initDb, 
   db, 

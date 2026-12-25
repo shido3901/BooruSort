@@ -6,10 +6,15 @@ import { ImportMediaButton, ImportMediaPage } from './components/ImportMedia.jsx
 import ViewMedia from './components/ViewMedia'
 import  TagList  from './components/taglist.jsx'
 import React, { useState } from 'react';
+import MediaViewer from './components/MediaViewer.jsx'
 
 const App = () => {
 
   const isProfileWindow = window.location.hash === '#profiles'
+
+  if (window.location.hash.startsWith('#viewer/')) {
+  return <MediaViewer fileId={Number(window.location.hash.split('/')[1])} />
+}
   const [currentPage, setCurrentPage] = useState('view-media')
   const [files, setFiles] = useState([])
 
