@@ -244,7 +244,7 @@ function getTagList() {
     .all(currentProfileId)
 }
 
-export function getFilesByTag(tagId) {
+function getFilesByTag(tagId) {
 
   return db
     .prepare(`
@@ -256,7 +256,7 @@ export function getFilesByTag(tagId) {
     .all(tagId, getCurrentProfileId())
 }
 
-export function getFileDetails(fileId) {
+function getFileDetails(fileId) {
 
   const file = db
     .prepare(`SELECT id, path AS path FROM media WHERE id = ? AND profile_id = ?`)
@@ -295,6 +295,8 @@ export {
 
   addFileTag,
   getTagList,
+  getFileDetails,
+  getFilesByTag,
 
   
 }
