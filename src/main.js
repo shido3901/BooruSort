@@ -1,9 +1,10 @@
 import fs from 'node:fs'
+import { pathToFileURL } from 'url'
 import path from 'node:path'
 import started from 'electron-squirrel-startup'
 import { initApp, setTitleName, setRecentProfile, createFolder } from './config.js'
-import { app, BrowserWindow, Menu, ipcMain } from 'electron'
-import { initDb, db, getProfileList, addProfile, deleteProfile, addTag, deleteTag, addFileTag, insertMedia, linkTagsToFiles, getTagList} from './database.js'
+import { app, BrowserWindow, Menu, ipcMain, protocol, net} from 'electron'
+import { initDb, db, getProfileList, getCurrentProfile, addProfile, deleteProfile, addTag, deleteTag, addFileTag, insertMedia, linkTagsToFiles, getTagList, getFilesByTag} from './database.js'
 import { processMedia } from './process-media.js'
 
 if (started) {
@@ -11,6 +12,10 @@ if (started) {
 }
 
 let mainWindow = null
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'thumb', privileges: { standard: true, secure: true } }
+])
 
 function updateTitle() {
   name = setTitleName()
@@ -52,6 +57,13 @@ app.whenReady().then(() => {
 
   initDb() 
   initApp()
+
+  protocol.handle('thumb', (request) => {
+    const fileName = path.basename(decodeURIComponent(new URL(request.url).pathname))
+    const profileName = getCurrentProfile()[0]
+    const filePath = path.join(app.getPath('userData'), profileName, 'thumbnails', fileName)
+    return net.fetch(pathToFileURL(filePath).toString())
+  })
 
   createWindow()
 
@@ -105,6 +117,8 @@ const dbQuery = {
     insertMedia(mediaList)
     linkTagsToFiles(tagList, mediaList)
   },
+
+  'get-files-by-tag': (tagId) => getFilesByTag(tagId),
 
 
 }

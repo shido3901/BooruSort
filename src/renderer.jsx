@@ -3,6 +3,7 @@ import Searchbar from './components/Searchbar.jsx'
 import { createRoot } from 'react-dom/client'
 import { Profiles, ProfilePage } from './components/Profiles.jsx'
 import { ImportMediaButton, ImportMediaPage } from './components/ImportMedia.jsx'
+import ViewMedia from './components/ViewMedia'
 import  TagList  from './components/taglist.jsx'
 import React, { useState } from 'react';
 
@@ -10,16 +11,24 @@ const App = () => {
 
   const isProfileWindow = window.location.hash === '#profiles'
   const [currentPage, setCurrentPage] = useState('view-media')
+  const [files, setFiles] = useState([])
+
   if (isProfileWindow) {
     return <ProfilePage />
   }
+
+  const showFiles = (newFiles) => {
+    setFiles(newFiles)
+    setCurrentPage('view-media')
+  }
+
 
   return (
     <div className="app">
       <div className="left-panel">
         <div className="panel top-left"><Profiles /></div>
           
-        <div className="panel bottom-left"><TagList /></div>
+        <div className="panel bottom-left"><TagList onSelect={showFiles} /></div>
       </div>
       <div className="right-panel">
         <div className="panel top-right">
@@ -27,7 +36,7 @@ const App = () => {
           <Searchbar />
          </div>
         <div className="panel middle-right" id="middle-panel">
-          {currentPage === 'view-media' && <div className="images">ViewMedia</div>}
+          {currentPage === 'view-media' && <ViewMedia files={files} />}
           {currentPage === 'import-page' && <ImportMediaPage />}
         </div>
         <div className="panel bottom-right"></div>

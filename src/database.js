@@ -244,6 +244,18 @@ function getTagList() {
     .all(currentProfileId)
 }
 
+export function getFilesByTag(tagId) {
+
+  return db
+    .prepare(`
+      SELECT media.id, media.path AS path, media.thumbnail_name AS thumbnailName
+      FROM file_tags
+      JOIN media ON media.id = file_tags.file_id
+      WHERE file_tags.tag_id = ? AND media.profile_id = ?
+    `)
+    .all(tagId, getCurrentProfileId())
+}
+
 export { 
   initDb, 
   db, 
