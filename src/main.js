@@ -3,7 +3,7 @@ import path from 'node:path'
 import started from 'electron-squirrel-startup'
 import { initApp, setTitleName, setRecentProfile, createFolder } from './config.js'
 import { app, BrowserWindow, Menu, ipcMain } from 'electron'
-import { initDb, db, getProfileList, addProfile, deleteProfile, addTag, deleteTag, addFileTag, insertMedia, linkTagsToFiles} from './database.js'
+import { initDb, db, getProfileList, addProfile, deleteProfile, addTag, deleteTag, addFileTag, insertMedia, linkTagsToFiles, getTagList} from './database.js'
 import { processMedia } from './process-media.js'
 
 if (started) {
@@ -97,6 +97,7 @@ const dbQuery = {
 
   'add-tag': (tagList) => {addTag(tagList); updateTitle()},
   'delete-tag': (tagList) => deleteTag(tagList), 
+  'get-tags': () => getTagList(),
 
   'process-file-tag': async (fileTagList) => {
     const [tagList] = fileTagList

@@ -3,6 +3,8 @@ import path from 'node:path'
 import { app } from 'electron'
 import { setCurrentProfile, getTagCount, getCurrentProfile} from './database.js'
 
+
+
 let booruJson = null
 let recentProfile = null
 
@@ -23,6 +25,7 @@ export function initApp() {
   setCurrentProfile(recentProfile)
 
   setTitleName()
+
 }
 
 function createJsonDefaultConfig() {

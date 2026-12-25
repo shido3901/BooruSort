@@ -212,8 +212,8 @@ export function insertMedia(mediaList) {
   console.log('database.js: processed media rows:', mediaList.length)
 }
 
-export function linkTagsToFiles(tagList, mediaList) {
-  // rename file_path if your media table calls it something else
+function linkTagsToFiles(tagList, mediaList) {
+
   const getFile = db.prepare(`SELECT id FROM media WHERE path = ? AND profile_id = ?`)
   const getTag = db.prepare(`SELECT id FROM tags WHERE name = ? AND profile_id = ?`)
   const link = db.prepare(`INSERT OR IGNORE INTO file_tags (file_id, tag_id) VALUES (?, ?)`)
@@ -238,6 +238,12 @@ export function linkTagsToFiles(tagList, mediaList) {
   })()
 }
 
+function getTagList() {
+  return db
+    .prepare(`SELECT id, name, count FROM tags WHERE profile_id = ? ORDER BY name`)
+    .all(currentProfileId)
+}
+
 export { 
   initDb, 
   db, 
@@ -252,7 +258,10 @@ export {
   addTag,
   deleteTag,
   getTagCount,
+  linkTagsToFiles,
 
   addFileTag,
+  getTagList,
+
   
 }

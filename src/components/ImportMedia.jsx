@@ -56,7 +56,7 @@ export const ImportMediaPage = ({ currentProfile }) => {
 
   const currentTagList = useRef(null)
 
-  const ImportMedia = () => {
+  const ImportMedia = async () => {
 
     const finalTagList = currentTagList.current.value
       .split(/\s+/)
@@ -73,7 +73,8 @@ export const ImportMediaPage = ({ currentProfile }) => {
 
       const file_tag = [finalTagList, filePaths]
 
-      window.electron.db('process-file-tag', file_tag)
+      await window.electron.db('process-file-tag', file_tag)
+      window.dispatchEvent(new Event('tags-changed'))
 
     }
     

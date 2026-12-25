@@ -3,6 +3,7 @@ import Searchbar from './components/Searchbar.jsx'
 import { createRoot } from 'react-dom/client'
 import { Profiles, ProfilePage } from './components/Profiles.jsx'
 import { ImportMediaButton, ImportMediaPage } from './components/ImportMedia.jsx'
+import  TagList  from './components/taglist.jsx'
 import React, { useState } from 'react';
 
 const App = () => {
@@ -18,7 +19,7 @@ const App = () => {
       <div className="left-panel">
         <div className="panel top-left"><Profiles /></div>
           
-        <div className="panel bottom-left"></div>
+        <div className="panel bottom-left"><TagList /></div>
       </div>
       <div className="right-panel">
         <div className="panel top-right">
