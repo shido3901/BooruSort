@@ -8,7 +8,7 @@ import crypto from 'crypto'
 
 import { initDb, db, getProfileList, getCurrentProfile, addProfile, 
   deleteProfile, addTag, deleteTag, addFileTag, insertMedia, linkTagsToFiles, 
-  getTagList, getFilesByTag, getFileDetails, searchTags } from './database.js'
+  getTagList, getFilesByTag, getFileDetails, searchTags, getFilesByTags } from './database.js'
 
 import { processMedia } from './process-media.js'
 
@@ -163,6 +163,7 @@ const dbQuery = {
   'open-viewer': (fileId) => openViewer(fileId),
   'get-file-details': (fileId) => getFileDetails(fileId),
   'search-tags': (query) => searchTags(query),
+  'get-files-by-tags': (tagNames) => getFilesByTags(tagNames),
 
 
 }

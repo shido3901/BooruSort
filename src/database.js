@@ -256,6 +256,27 @@ function getFilesByTag(tagId) {
     .all(tagId, getCurrentProfileId())
 }
 
+export function getFilesByTags(tagNames) {
+  const names = [...new Set(tagNames)] // ignore repeated tags
+  if (names.length === 0) return []
+
+  const profileId = getCurrentProfileId()
+  const placeholders = names.map(() => '?').join(', ')
+
+  // use the same media column names as your working getFilesByTag
+  return db
+    .prepare(`
+      SELECT media.id, media.path AS path, media.thumbnail_name AS thumbnailName
+      FROM media
+      JOIN file_tags ON file_tags.file_id = media.id
+      JOIN tags ON tags.id = file_tags.tag_id
+      WHERE media.profile_id = ? AND tags.profile_id = ? AND tags.name IN (${placeholders})
+      GROUP BY media.id
+      HAVING COUNT(DISTINCT tags.id) = ?
+    `)
+    .all(profileId, profileId, ...names, names.length)
+}
+
 function getFileDetails(fileId) {
 
   const file = db
