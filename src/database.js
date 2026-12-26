@@ -232,7 +232,7 @@ function linkTagsToFiles(tagList, mediaList) {
         if (!tag) continue
 
         const result = link.run(file.id, tag.id)
-        if (result.changes) bumpCount.run(tag.id) // only count new links
+        if (result.changes) bumpCount.run(tag.id)
       }
     }
   })()
@@ -257,13 +257,12 @@ function getFilesByTag(tagId) {
 }
 
 export function getFilesByTags(tagNames) {
-  const names = [...new Set(tagNames)] // ignore repeated tags
+  const names = [...new Set(tagNames)]
   if (names.length === 0) return []
 
   const profileId = getCurrentProfileId()
   const placeholders = names.map(() => '?').join(', ')
 
-  // use the same media column names as your working getFilesByTag
   return db
     .prepare(`
       SELECT media.id, media.path AS path, media.thumbnail_name AS thumbnailName

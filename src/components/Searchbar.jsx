@@ -4,11 +4,11 @@ import React, { useState, useEffect } from 'react'
 const formatCount = (n) => (n >= 1000 ? `${Math.round(n / 1000)}k` : n)
 
 const Searchbar = ({ onSelect }) => {
+  
   const [search, setSearch] = useState('')
   const [results, setResults] = useState([])
   const [isOpen, setIsOpen] = useState(false)
 
-  // text after the last space, e.g. "cat bla" -> "bla"
   const currentWord = search.split(/\s+/).pop()
 
   useEffect(() => {
@@ -26,7 +26,6 @@ const Searchbar = ({ onSelect }) => {
     return () => { outdated = true }
   }, [currentWord])
 
-  // swap the half-typed word for the chosen tag, keeping earlier ones
   const handlePick = (tagName) => {
     setSearch(search.replace(/\S*$/, () => `${tagName} `))
     setIsOpen(false)
