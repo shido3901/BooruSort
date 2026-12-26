@@ -39,7 +39,7 @@ const App = () => {
       <div className="right-panel">
         <div className="panel top-right">
           <ImportMediaButton setPage={setCurrentPage} />
-          <Searchbar />
+          <Searchbar onSelect={showFiles}/>
          </div>
         <div className="panel middle-right" id="middle-panel">
           {currentPage === 'view-media' && <ViewMedia files={files} />}

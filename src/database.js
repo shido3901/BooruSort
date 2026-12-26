@@ -277,6 +277,20 @@ function getFileDetails(fileId) {
   return { ...file, tags }
 }
 
+export function searchTags(query) {
+ 
+  const safe = query.replace(/[\\%_]/g, '\\$&')
+
+  return db
+    .prepare(`
+      SELECT id, name, count FROM tags
+      WHERE profile_id = ? AND name LIKE ? ESCAPE '\\'
+      ORDER BY count DESC, name
+      LIMIT 10
+    `)
+    .all(getCurrentProfileId(), `${safe}%`)
+}
+
 export { 
   initDb, 
   db, 
