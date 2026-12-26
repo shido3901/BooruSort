@@ -7,6 +7,7 @@ import ViewMedia from './components/ViewMedia'
 import  TagList  from './components/taglist.jsx'
 import React, { useState } from 'react';
 import MediaViewer from './components/MediaViewer.jsx'
+import InfoBar from './components/InfoBar.jsx'
 
 const App = () => {
 
@@ -44,7 +45,7 @@ const App = () => {
           {currentPage === 'view-media' && <ViewMedia files={files} />}
           {currentPage === 'import-page' && <ImportMediaPage />}
         </div>
-        <div className="panel bottom-right"></div>
+        <div className="panel bottom-right"><InfoBar itemCount={files.length} /></div>
       </div>
     </div>
   );
