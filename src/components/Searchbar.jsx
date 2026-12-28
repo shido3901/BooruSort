@@ -4,14 +4,17 @@ import React, { useState, useEffect } from 'react'
 const formatCount = (n) => (n >= 1000 ? `${Math.round(n / 1000)}k` : n)
 
 const Searchbar = ({ onSelect }) => {
-  
   const [search, setSearch] = useState('')
   const [results, setResults] = useState([])
   const [isOpen, setIsOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(0)
 
   const currentWord = search.split(/\s+/).pop()
+  const showDropdown = isOpen && currentWord && results.length > 0
 
   useEffect(() => {
+    setActiveIndex(0)
+
     if (!currentWord) {
       setResults([])
       return
@@ -20,7 +23,11 @@ const Searchbar = ({ onSelect }) => {
     let outdated = false
 
     window.electron.db('search-tags', currentWord)
-      .then(tags => { if (!outdated) setResults(tags) })
+      .then(tags => {
+        if (outdated) return
+        setResults(tags)
+        setActiveIndex(0)
+      })
       .catch(error => console.error('Tag search failed:', error))
 
     return () => { outdated = true }
@@ -32,15 +39,35 @@ const Searchbar = ({ onSelect }) => {
   }
 
   const handleSearch = async () => {
-  const tags = search.split(/\s+/).filter(Boolean)
-  window.electron.consoleLog(`[${tags.join(', ')}]`)
-  setIsOpen(false)
+    const tags = search.split(/\s+/).filter(Boolean)
+    window.electron.consoleLog(`[${tags.join(', ')}]`)
+    setIsOpen(false)
 
-  if (tags.length === 0) return
+    if (tags.length === 0) return
 
-  const files = await window.electron.db('get-files-by-tags', tags)
-  onSelect(files)
-}
+    const files = await window.electron.db('get-files-by-tags', tags)
+    onSelect(files)
+  }
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      handleSearch()
+      return
+    }
+
+    if (!showDropdown) return 
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault() 
+      setActiveIndex((activeIndex + 1) % results.length)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setActiveIndex((activeIndex - 1 + results.length) % results.length)
+    } else if (e.key === 'Tab' && !e.shiftKey && results[activeIndex]) {
+      e.preventDefault() 
+      handlePick(results[activeIndex].name)
+    }
+  }
 
   return (
     <div className="search-bar">
@@ -50,20 +77,21 @@ const Searchbar = ({ onSelect }) => {
           className="search-input"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setIsOpen(true) }}
-          onKeyDown={(e) => { if (e.key === 'Enter') handleSearch() }}
+          onKeyDown={handleKeyDown}
           onFocus={() => setIsOpen(true)}
           onBlur={() => setIsOpen(false)}
           spellCheck="false"
         />
-        <button className="search-button" onClick={handleSearch}>🔍</button>
+        <button className="search-button" onClick={handleSearch}>search</button>
       </div>
 
-      {isOpen && results.length > 0 && (
+      {showDropdown && (
         <div className="search-dropdown">
-          {results.map(tag => (
+          {results.map((tag, index) => (
             <div
               key={tag.id}
-              className="tag-result"
+              className={index === activeIndex ? 'tag-result active' : 'tag-result'}
+              onMouseEnter={() => setActiveIndex(index)}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => handlePick(tag.name)}
             >

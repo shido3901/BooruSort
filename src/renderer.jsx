@@ -5,9 +5,11 @@ import { Profiles, ProfilePage } from './components/Profiles.jsx'
 import { ImportMediaButton, ImportMediaPage } from './components/ImportMedia.jsx'
 import ViewMedia from './components/ViewMedia'
 import  TagList  from './components/taglist.jsx'
-import React, { useState } from 'react';
+import { React,  useState } from 'react';
 import MediaViewer from './components/MediaViewer.jsx'
 import InfoBar from './components/InfoBar.jsx'
+
+const ITEMS_PER_PAGE = 25
 
 const App = () => {
 
@@ -18,6 +20,7 @@ const App = () => {
 }
   const [currentPage, setCurrentPage] = useState('view-media')
   const [files, setFiles] = useState([])
+  const [pageNumber, setPageNumber] = useState(1)
 
   if (isProfileWindow) {
     return <ProfilePage />
@@ -25,8 +28,13 @@ const App = () => {
 
   const showFiles = (newFiles) => {
     setFiles(newFiles)
+    setPageNumber(1) // every new search starts on page 1
     setCurrentPage('view-media')
   }
+
+  const totalPages = Math.max(1, Math.ceil(files.length / ITEMS_PER_PAGE))
+  const start = (pageNumber - 1) * ITEMS_PER_PAGE
+  const visibleFiles = files.slice(start, start + ITEMS_PER_PAGE) // page 1 is 0-24
 
 
   return (
@@ -42,10 +50,15 @@ const App = () => {
           <Searchbar onSelect={showFiles}/>
          </div>
         <div className="panel middle-right" id="middle-panel">
-          {currentPage === 'view-media' && <ViewMedia files={files} />}
+          {currentPage === 'view-media' && <ViewMedia key={pageNumber} files={visibleFiles} />}
           {currentPage === 'import-page' && <ImportMediaPage />}
         </div>
-        <div className="panel bottom-right"><InfoBar itemCount={files.length} /></div>
+        <div className="panel bottom-right"><InfoBar
+            itemCount={files.length}
+            pageNumber={pageNumber}
+            totalPages={totalPages}
+            onPageChange={setPageNumber}
+          /></div>
       </div>
     </div>
   );

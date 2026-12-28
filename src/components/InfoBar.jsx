@@ -1,17 +1,24 @@
 import './InfoBar.css'
 
-const ITEMS_PER_PAGE = 25
+const InfoBar = ({ itemCount, pageNumber, totalPages, onPageChange }) => {
+  const isFirst = pageNumber === 1
+  const isLast = pageNumber === totalPages
 
-const InfoBar = ({ itemCount, currentPage = 1 }) => {
-  const totalPages = Math.max(1, Math.ceil(itemCount / ITEMS_PER_PAGE))
+  return (
+    <div className="info-bar">
+      {itemCount > 0 && (
+        <>
+          <button onClick={() => onPageChange(1)} disabled={isFirst}>{'<<'}</button>
+          <button onClick={() => onPageChange(pageNumber - 1)} disabled={isFirst}>{'<'}</button>
 
-    return (
-        <div className="info-bar">
-            {itemCount > 0 && (
-            <span>Page {currentPage} of {totalPages}, {itemCount} items</span>
-            )}
-        </div>
-    )
+          <span>Page {pageNumber} of {totalPages}, {itemCount} items</span>
+
+          <button onClick={() => onPageChange(pageNumber + 1)} disabled={isLast}>{'>'}</button>
+          <button onClick={() => onPageChange(totalPages)} disabled={isLast}>{'>>'}</button>
+        </>
+      )}
+    </div>
+  )
 }
 
 export default InfoBar
