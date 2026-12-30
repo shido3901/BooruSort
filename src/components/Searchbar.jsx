@@ -33,6 +33,19 @@ const Searchbar = ({ onSelect }) => {
     return () => { outdated = true }
   }, [currentWord])
 
+  useEffect(() => {
+    const channel = new BroadcastChannel('add-search-tag')
+
+    channel.onmessage = (event) => {
+      setSearch(previous => {
+        const existing = previous.trim()
+        return existing ? `${existing} ${event.data} ` : `${event.data} `
+      })
+    }
+
+    return () => channel.close()
+  }, [])
+
   const handlePick = (tagName) => {
     setSearch(search.replace(/\S*$/, () => `${tagName} `))
     setIsOpen(false)

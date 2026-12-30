@@ -1,13 +1,14 @@
 .viewer {
+  position: fixed;
+  inset: 0;            /* exactly the size of the window */
   display: flex;
-  height: 100vh;
+  overflow: hidden;
   background: #08306b;
   color: white;
 }
 
 .viewer-tags {
-  width: 200px;
-  flex-shrink: 0;
+  flex: 0 0 200px;     /* always 200px wide */
   overflow-y: auto;
   padding: 15px;
   box-sizing: border-box;
@@ -22,6 +23,34 @@
   padding: 8px;
   margin-bottom: 8px;
   overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.viewer-tag:hover {
+  background: #2171c7;
+}
+
+.viewer-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer-bar {
+  flex: 0 0 28px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-bottom: 1px solid #888;
+}
+
+.viewer-bar button {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
 }
 
 .viewer-image {
@@ -29,13 +58,31 @@
   min-width: 0;
   min-height: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 15px;
+  overflow: auto;
 }
 
 .viewer-image img {
+  display: block;
+  margin: auto;
+  flex-shrink: 0;
   max-width: 100%;
   max-height: 100%;
-  object-fit: contain;
+  cursor: grab;
+}
+
+.viewer-image.full img {
+  max-width: none;
+  max-height: none;
+}
+
+.viewer-image::-webkit-scrollbar { width: 10px; height: 10px; }
+
+.viewer-image::-webkit-scrollbar-track,
+.viewer-image::-webkit-scrollbar-corner { background: transparent; }
+
+.viewer-image::-webkit-scrollbar-thumb {
+  background: rgba(180, 180, 180, 0.6);
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background-clip: padding-box;
 }

@@ -28,7 +28,7 @@ const App = () => {
 
   const showFiles = (newFiles) => {
     setFiles(newFiles)
-    setPageNumber(1) // every new search starts on page 1
+    setPageNumber(1) 
     setCurrentPage('view-media')
   }
 
@@ -53,12 +53,16 @@ const App = () => {
           {currentPage === 'view-media' && <ViewMedia key={pageNumber} files={visibleFiles} />}
           {currentPage === 'import-page' && <ImportMediaPage />}
         </div>
-        <div className="panel bottom-right"><InfoBar
-            itemCount={files.length}
-            pageNumber={pageNumber}
-            totalPages={totalPages}
-            onPageChange={setPageNumber}
-          /></div>
+        <div className="panel bottom-right">
+            {currentPage === 'view-media' && (
+              <InfoBar
+                itemCount={files.length}
+                pageNumber={pageNumber}
+                totalPages={totalPages}
+                onPageChange={setPageNumber}
+              />
+            )}
+          </div>
       </div>
     </div>
   );
