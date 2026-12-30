@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import './taglist.css'
+import './Taglist.css'
 
 const TagList = ({ onSelect }) => {
   const [tags, setTags] = useState([])

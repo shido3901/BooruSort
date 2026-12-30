@@ -1,13 +1,14 @@
 import './index.css'
-import Searchbar from './components/Searchbar.jsx'
 import { createRoot } from 'react-dom/client'
-import { Profiles, ProfilePage } from './components/Profiles.jsx'
-import { ImportMediaButton, ImportMediaPage } from './components/ImportMedia.jsx'
-import ViewMedia from './components/ViewMedia'
-import  TagList  from './components/taglist.jsx'
 import { React,  useState } from 'react';
-import MediaViewer from './components/MediaViewer.jsx'
-import InfoBar from './components/InfoBar.jsx'
+
+import { ImportMediaButton, ImportMediaPage } from './components/ImportMedia/ImportMedia.jsx'
+import InfoBar from './components/InfoBar/InfoBar.jsx'
+import MediaViewer from './components/MediaViewer/MediaViewer.jsx'
+import { Profiles, ProfilePage } from './components/Profiles/Profiles.jsx'
+import Searchbar from './components/Searchbar/Searchbar.jsx'
+import  TagList  from './components/Taglist/Taglist.jsx'
+import ViewMedia from './components/ViewMedia/ViewMedia.jsx'
 
 const ITEMS_PER_PAGE = 25
 
