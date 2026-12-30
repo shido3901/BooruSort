@@ -7,7 +7,7 @@ import InfoBar from './components/InfoBar/InfoBar.jsx'
 import MediaViewer from './components/MediaViewer/MediaViewer.jsx'
 import { Profiles, ProfilePage } from './components/Profiles/Profiles.jsx'
 import Searchbar from './components/Searchbar/Searchbar.jsx'
-import  TagList  from './components/Taglist/Taglist.jsx'
+import TagList from './components/Taglist/Taglist.jsx'
 import ViewMedia from './components/ViewMedia/ViewMedia.jsx'
 
 const ITEMS_PER_PAGE = 25
